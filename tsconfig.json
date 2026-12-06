@@ -1,7 +1,8 @@
 {
   "compilerOptions": {
     "target": "es2022", // Choose target JavaScript version
-    "module": "commonjs", // Specify module code generation
+    "module": "esnext", // Pacote é ESM ("type": "module")
+    "moduleResolution": "bundler", // Imports sem extensão, como tsx e vitest resolvem
     "outDir": "./dist", // Redirect output structure to the directory
     "rootDir": "./src", // Specify the root directory of input files
     "strict": true, // Enable all strict type-checking options
