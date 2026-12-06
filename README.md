@@ -12,6 +12,7 @@ Node.js, Express 5, TypeScript, Drizzle ORM e PostgreSQL com as extensões **Pos
 
 ```bash
 npm install
+psql "$DATABASE_URL" -f db/setup.sql   # extensões e índices (ver REVIEW.md, item 10)
 cp .env.example .env   # preencha DATABASE_URL
 npm run dev            # http://localhost:8001
 ```
