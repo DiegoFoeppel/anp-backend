@@ -114,9 +114,7 @@ describe("rotas LPC por CNPJ / municípios", () => {
     expect(res.body).toEqual([{ cnpj: "1", produto: "GASOLINA" }]);
   });
 
-  // BUG conhecido: `/:id` é registrada antes de `/municipios`, então
-  // `/municipios` cai em getByCnpj.
-  it.fails("GET /api/lpc/municipios lista municípios", async () => {
+  it("GET /api/lpc/municipios lista municípios", async () => {
     dbMock.select.mockReturnValue(chain([]));
     dbMock.selectDistinct.mockReturnValue(chain([{ municipio: "SAO PAULO" }]));
     const res = await request(app).get("/api/lpc/municipios");

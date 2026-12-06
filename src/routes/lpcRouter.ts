@@ -13,7 +13,7 @@ const router = Router();
 router.get("/", getAll);
 router.get("/teste", getTeste);
 router.get("/coordinates", getPostosByCoordinates);
-router.get("/:id", getByCnpj);
 router.get("/municipios", getMunicipios);
+router.get("/:id", getByCnpj);
 
 export default router;
