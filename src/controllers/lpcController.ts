@@ -164,9 +164,22 @@ export const getMunicipios = async (req: Request, res: Response) => {
 
 export const getPostosByCoordinates = async (req: Request, res: Response) => {
   try {
-    const { lat, lng } = req.query;
+    const lat = Number(req.query.lat);
+    const lng = Number(req.query.lng);
 
-    if (!lat || !lng) return;
+    if (
+      !req.query.lat ||
+      !req.query.lng ||
+      !Number.isFinite(lat) ||
+      !Number.isFinite(lng) ||
+      Math.abs(lat) > 90 ||
+      Math.abs(lng) > 180
+    ) {
+      return res.status(400).json({
+        error: "invalid coordinates",
+        message: "lat and lng are required numbers (lat -90..90, lng -180..180)",
+      });
+    }
 
     const postos = await getByCoordinates(lat, lng);
 

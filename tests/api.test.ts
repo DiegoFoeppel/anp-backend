@@ -85,10 +85,24 @@ describe("GET /api/lpc/coordinates", () => {
     expect(res.body.postos[0].cnpj).toBe(linha.cnpj);
   });
 
-  // BUG conhecido: `if (!lat || !lng) return;` nunca responde (request pendura).
-  it.fails("400 quando lat/lng ausentes", async () => {
-    const res = await request(app).get("/api/lpc/coordinates").timeout(500);
+  it("400 quando lat/lng ausentes", async () => {
+    const res = await request(app).get("/api/lpc/coordinates");
     expect(res.status).toBe(400);
+    expect(queriesMock.getByCoordinates).not.toHaveBeenCalled();
+  });
+
+  it.each(["lat=abc&lng=-46", "lat=95&lng=-46", "lat=-23&lng=200"])(
+    "400 para coordenadas inválidas (%s)",
+    async (qs) => {
+      const res = await request(app).get(`/api/lpc/coordinates?${qs}`);
+      expect(res.status).toBe(400);
+    },
+  );
+
+  it("passa lat/lng como número para a query", async () => {
+    queriesMock.getByCoordinates.mockResolvedValue({ rows: [], rowCount: 0 });
+    await request(app).get("/api/lpc/coordinates?lat=-23.5&lng=-46.6");
+    expect(queriesMock.getByCoordinates).toHaveBeenCalledWith(-23.5, -46.6);
   });
 });
 
