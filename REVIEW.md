@@ -18,7 +18,7 @@
 2. ~~**`getPostosByCoordinates` sem `lat`/`lng`**~~: ✅ corrigido, devolve 400 para coordenadas ausentes ou inválidas e passa números para a query.
 3. ~~**Rota `/municipios` inalcançável**~~: ✅ corrigido, `/municipios` agora é registrada antes de `/:id`.
 4. ~~**`db/queries.ts`** sem `eq` e com parâmetros sem tipo~~: ✅ corrigido. `groupData` agora sempre devolve um objeto (vazio quando não há dados). Os erros restantes do `tsc` estão em `lpcController.getAll`.
-5. **Consulta de cidade em `getAll`:** é executada mesmo sem `municipio`/`uf`, com `unaccent(undefined)` e `eq(uf, undefined)`. O `fullJoin` deveria ser `innerJoin`, ou `where` direto. Ela duplica `getCityCoordinates`, que já existe em `queries.ts`.
+5. ~~**Consulta de cidade em `getAll`**~~: ✅ corrigido. Usa `getCityCoordinates` (com `innerJoin`) só quando município e UF são conhecidos, vindos da busca ou do primeiro posto. Sem cidade conhecida, devolve `cidade: null`. Logs de debug e código morto removidos.
 6. **`/geojson` com 'SAO PAULO' fixo:** não serve para "todos os postos do Brasil". Falta filtro (município, UF ou bbox), e com resultado vazio o `json_agg` devolve `null`. Para o mapa, vale servir por bounding box ou agrupar (clusters/tiles).
 7. **Filtro `produto` sozinho passa na validação de "sem filtro":** isso devolve o país inteiro, sem limite nem paginação.
 8. **Tratamento de erro inconsistente:** `catch` devolve 400 com `{ message: err }`, e um `Error` serializa como `{}`. Erros internos deveriam ser 500, com um middleware de erro único. Há `console.log` de debug espalhado.
