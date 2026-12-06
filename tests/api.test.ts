@@ -68,9 +68,15 @@ describe("GET /api/lpc (getAll)", () => {
     expect(res.body.cidade.nome).toBe("SAO PAULO");
   });
 
+  it("400 quando só o produto é informado", async () => {
+    const res = await request(app).get("/api/lpc?produto=GASOLINA");
+    expect(res.status).toBe(400);
+    expect(queriesMock.getPostosEPrecos).not.toHaveBeenCalled();
+  });
+
   it("cidade é null quando não há município nem postos", async () => {
     queriesMock.getPostosEPrecos.mockResolvedValue({ rows: [] });
-    const res = await request(app).get("/api/lpc?produto=GASOLINA");
+    const res = await request(app).get("/api/lpc?uf=SP");
     expect(res.status).toBe(200);
     expect(res.body.cidade).toBeNull();
     expect(dbMock.select).not.toHaveBeenCalled();

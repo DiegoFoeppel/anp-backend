@@ -227,10 +227,12 @@ export const getAll = async (req: Request, res: Response) => {
       filtros.push(sql`pr.produto = ${String(produto)}`);
     }
 
-    if (filtros.length == 0) {
-      return res
-        .status(400)
-        .send({ error: "no filters", message: "please provide a filter" });
+    // produto sozinho não restringe: devolveria o país inteiro
+    if (!municipio && !uf && !cnpj) {
+      return res.status(400).json({
+        error: "no filters",
+        message: "provide at least one of municipio, uf or cnpj",
+      });
     }
 
     const whereClause =
