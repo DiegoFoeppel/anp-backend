@@ -1,0 +1,152 @@
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import request from "supertest";
+import { chain, dbMock, queriesMock } from "./helpers";
+
+vi.mock("../src/db", () => ({ db: dbMock, mySchema: {} }));
+vi.mock("../src/db/queries", async (orig) => ({
+  ...(await orig<typeof import("../src/db/queries")>()),
+  ...queriesMock,
+}));
+
+import app from "../src/server";
+
+const linha = {
+  codigoSimp: "1",
+  cnpj: "11111111000111",
+  razaoSocial: "POSTO A",
+  distribuidora: "IPIRANGA",
+  endereco: "RUA X",
+  cidade: "SAO PAULO",
+  cep: "01000000",
+  uf: "SP",
+  bairro: "CENTRO",
+  lat: -23.5,
+  lng: -46.6,
+  produto: "GASOLINA",
+  preco: "6,10",
+  dataColeta: "2026-12-01",
+};
+
+beforeEach(() => {
+  vi.resetAllMocks();
+  vi.spyOn(console, "log").mockImplementation(() => {});
+  vi.spyOn(console, "error").mockImplementation(() => {});
+});
+
+describe("GET /api/lpc (getAll)", () => {
+  it("400 quando nenhum filtro é informado", async () => {
+    const res = await request(app).get("/api/lpc");
+    expect(res.status).toBe(400);
+    expect(res.body.error).toBe("no filters");
+  });
+
+  it("200 com postos agrupados, cidade e filtros para municipio+uf", async () => {
+    queriesMock.getPostosEPrecos.mockResolvedValue({ rows: [linha] });
+    dbMock.select.mockReturnValue(
+      chain([{ nome: "SAO PAULO", lat: -23.5, lng: -46.6, uf: "SP" }]),
+    );
+
+    const res = await request(app).get("/api/lpc?municipio=sao paulo&uf=SP");
+
+    expect(res.status).toBe(200);
+    expect(res.body.postos).toHaveLength(1);
+    expect(res.body.postos[0].precos[0].produto).toBe("GASOLINA");
+    expect(res.body.cidade.uf).toBe("SP");
+    expect(res.body.filtros).toEqual({
+      bairros: ["CENTRO"],
+      bandeiras: ["IPIRANGA"],
+    });
+  });
+
+  it("500 quando a consulta ao banco falha", async () => {
+    queriesMock.getPostosEPrecos.mockRejectedValue(new Error("db off"));
+    const res = await request(app).get("/api/lpc?uf=SP");
+    expect(res.status).toBe(500);
+    expect(res.body.details).toBe("db off");
+  });
+
+  it("200 ao filtrar por cnpj", async () => {
+    queriesMock.getPostosEPrecos.mockResolvedValue({ rows: [linha] });
+    dbMock.select.mockReturnValue(chain([]));
+    const res = await request(app).get("/api/lpc?cnpj=11111111000111");
+    expect(res.status).toBe(200);
+  });
+});
+
+describe("GET /api/lpc/coordinates", () => {
+  it("200 com postos próximos e total", async () => {
+    queriesMock.getByCoordinates.mockResolvedValue({
+      rows: [linha],
+      rowCount: 1,
+    });
+    const res = await request(app).get("/api/lpc/coordinates?lat=-23.5&lng=-46.6");
+    expect(res.status).toBe(200);
+    expect(res.body.totalPostos).toBe(1);
+    expect(res.body.postos[0].cnpj).toBe(linha.cnpj);
+  });
+
+  // BUG conhecido: `if (!lat || !lng) return;` nunca responde (request pendura).
+  it.fails("400 quando lat/lng ausentes", async () => {
+    const res = await request(app).get("/api/lpc/coordinates").timeout(500);
+    expect(res.status).toBe(400);
+  });
+});
+
+describe("rotas LPC por CNPJ / municípios", () => {
+  it("GET /api/lpc/:id devolve os preços do CNPJ", async () => {
+    dbMock.select.mockReturnValue(chain([{ cnpj: "1", produto: "GASOLINA" }]));
+    const res = await request(app).get("/api/lpc/1");
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual([{ cnpj: "1", produto: "GASOLINA" }]);
+  });
+
+  // BUG conhecido: `/:id` é registrada antes de `/municipios`, então
+  // `/municipios` cai em getByCnpj.
+  it.fails("GET /api/lpc/municipios lista municípios", async () => {
+    dbMock.select.mockReturnValue(chain([]));
+    dbMock.selectDistinct.mockReturnValue(chain([{ municipio: "SAO PAULO" }]));
+    const res = await request(app).get("/api/lpc/municipios");
+    expect(res.body).toEqual([{ municipio: "SAO PAULO" }]);
+  });
+});
+
+describe("/api/postos", () => {
+  it("GET / devolve lista limitada de postos", async () => {
+    dbMock.select.mockReturnValue(chain([{ id: "1", nome: "POSTO" }]));
+    const res = await request(app).get("/api/postos");
+    expect(res.status).toBe(200);
+    expect(res.body.postos).toHaveLength(1);
+  });
+
+  it("GET /cidades devolve [] para busca com menos de 2 caracteres", async () => {
+    const res = await request(app).get("/api/postos/cidades?cidade=a");
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual([]);
+    expect(dbMock.selectDistinct).not.toHaveBeenCalled();
+  });
+
+  it("GET /cidades devolve municípios e UFs que casam com a busca", async () => {
+    dbMock.selectDistinct.mockReturnValue(
+      chain([{ municipio: "CURITIBA", uf: "PR" }]),
+    );
+    const res = await request(app).get("/api/postos/cidades?cidade=curi");
+    expect(res.status).toBe(200);
+    expect(res.body.cidades).toEqual([{ municipio: "CURITIBA", uf: "PR" }]);
+  });
+
+  it("GET /geojson devolve uma FeatureCollection", async () => {
+    const fc = { type: "FeatureCollection", features: [] };
+    dbMock.execute.mockResolvedValue({ rows: [{ json_build_object: fc }] });
+    const res = await request(app).get("/api/postos/geojson");
+    expect(res.status).toBe(200);
+    expect(res.body.type).toBe("FeatureCollection");
+  });
+
+  // Limitação conhecida: o município está fixo em 'SAO PAULO' na query.
+  it.fails("GET /geojson aceita filtro de município", async () => {
+    dbMock.execute.mockResolvedValue({ rows: [{ json_build_object: {} }] });
+    await request(app).get("/api/postos/geojson?municipio=CURITIBA");
+    const sqlText = JSON.stringify(dbMock.execute.mock.calls[0][0]);
+    expect(sqlText).not.toContain("SAO PAULO");
+  });
+});
