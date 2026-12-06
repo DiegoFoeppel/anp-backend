@@ -23,7 +23,7 @@ export const getCityCoordinates = async (municipio: string, uf: string) => {
       uf: estados.uf,
     })
     .from(municipios)
-    .fullJoin(estados, eq(municipios.codigoUf, estados.codigoUf))
+    .innerJoin(estados, eq(municipios.codigoUf, estados.codigoUf))
     .where(
       and(
         sql`UPPER(unaccent(${municipios.nome})) = UPPER(unaccent(${municipio}))`,

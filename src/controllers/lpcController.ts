@@ -6,7 +6,12 @@ import {
   precosLpc,
 } from "../db/schema";
 import { and, eq, sql, SQL } from "drizzle-orm";
-import { getByCoordinates, getPostosEPrecos, groupData } from "../db/queries";
+import {
+  getByCoordinates,
+  getCityCoordinates,
+  getPostosEPrecos,
+  groupData,
+} from "../db/queries";
 
 import { Request, Response } from "express";
 import { db, mySchema } from "../db"; // ajuste o caminho conforme seu projeto
@@ -217,7 +222,7 @@ export const getAll = async (req: Request, res: Response) => {
     }
 
     if (uf) {
-      filtros.push(sql`p.uf = ${String(uf)}`);
+      filtros.push(sql`p.uf = ${String(uf).toUpperCase()}`);
     }
 
     if (produto) {
@@ -237,37 +242,17 @@ export const getAll = async (req: Request, res: Response) => {
 
     const postosAgrupados = await groupData(dados.rows);
 
-    console.log("Postos", postosAgrupados);
-
     const { accPostos, setBandeiras, setBairros } = postosAgrupados;
 
-    let cidadeCnpj = {};
+    // Cidade do mapa: a da busca ou, se faltar, a do primeiro posto encontrado
+    const primeiroPosto = Object.values(accPostos)[0];
+    const cidadeBusca = municipio ? String(municipio) : primeiroPosto?.cidade;
+    const ufBusca = uf ? String(uf).toUpperCase() : primeiroPosto?.uf;
 
-    let postoCnpj = Object.values(accPostos)[0];
-
-    console.log("postos t", postoCnpj);
-    if (cnpj) {
-      cidadeCnpj = {
-        municipio: postoCnpj.cidade,
-        uf: postoCnpj.uf,
-      };
-    }
-
-    const [cityCoordinates] = await db
-      .select({
-        nome: municipios.nome,
-        lat: municipios.latitude,
-        lng: municipios.longitude,
-        uf: estados.uf,
-      })
-      .from(municipios)
-      .fullJoin(estados, eq(municipios.codigoUf, estados.codigoUf))
-      .where(
-        and(
-          sql`UPPER(unaccent(${municipios.nome})) = UPPER(unaccent(${municipio}))`,
-          eq(estados.uf, uf),
-        ),
-      );
+    const cityCoordinates =
+      cidadeBusca && ufBusca
+        ? ((await getCityCoordinates(cidadeBusca, ufBusca)) ?? null)
+        : null;
 
     //Retorna ordenado alfabeticamente para facilitar o uso no Frontend
     return res.status(200).json({

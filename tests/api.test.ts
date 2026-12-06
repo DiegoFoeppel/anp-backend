@@ -58,6 +58,24 @@ describe("GET /api/lpc (getAll)", () => {
     });
   });
 
+  it("deriva a cidade do primeiro posto quando só há filtro por cnpj", async () => {
+    queriesMock.getPostosEPrecos.mockResolvedValue({ rows: [linha] });
+    dbMock.select.mockReturnValue(
+      chain([{ nome: "SAO PAULO", lat: -23.5, lng: -46.6, uf: "SP" }]),
+    );
+    const res = await request(app).get("/api/lpc?cnpj=11111111000111");
+    expect(res.status).toBe(200);
+    expect(res.body.cidade.nome).toBe("SAO PAULO");
+  });
+
+  it("cidade é null quando não há município nem postos", async () => {
+    queriesMock.getPostosEPrecos.mockResolvedValue({ rows: [] });
+    const res = await request(app).get("/api/lpc?produto=GASOLINA");
+    expect(res.status).toBe(200);
+    expect(res.body.cidade).toBeNull();
+    expect(dbMock.select).not.toHaveBeenCalled();
+  });
+
   it("500 quando a consulta ao banco falha", async () => {
     queriesMock.getPostosEPrecos.mockRejectedValue(new Error("db off"));
     const res = await request(app).get("/api/lpc?uf=SP");
