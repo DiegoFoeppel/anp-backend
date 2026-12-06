@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import { postos, postosApi } from "../db/schema";
 import { db } from "../db";
-import { getColumns, sql } from "drizzle-orm";
+import { eq, getColumns, ilike, sql } from "drizzle-orm";
 import { getMunicipios } from "./lpcController";
 
 const { ogcFid, wkbGeometry, ...rest } = getColumns(postos);
@@ -23,9 +23,18 @@ export const getAll = async (req: Request, res: Response) => {
 
 export const getCitiesAndStates = async (req: Request, res: Response) => {
   try {
+    const { cidade } = req.query;
+
+    if (!cidade || String(cidade).length < 2) {
+      return res.json([]);
+    }
+
     const data = await db
-      .selectDistinct({ municipio: postosApi.municipio, estado: postosApi.uf })
-      .from(postosApi);
+      .selectDistinct({ municipio: postosApi.municipio, uf: postosApi.uf })
+      .from(postosApi)
+      .where(ilike(postosApi.municipio, `%${cidade}%`))
+      .orderBy(postosApi.municipio)
+      .limit(20);
 
     return res.status(200).json({ cidades: data });
     // exemplo quero pegar todos postos de fortaleza, só que o detalhe é,
