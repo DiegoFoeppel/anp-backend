@@ -17,7 +17,7 @@
 1. ~~**Typo em `lpcController.getAll`**~~ (`postosCnpj`): já corrigido. O `cidadeCnpj` calculado continua sem uso.
 2. ~~**`getPostosByCoordinates` sem `lat`/`lng`**~~: ✅ corrigido, devolve 400 para coordenadas ausentes ou inválidas e passa números para a query.
 3. ~~**Rota `/municipios` inalcançável**~~: ✅ corrigido, `/municipios` agora é registrada antes de `/:id`.
-4. **`db/queries.ts`:** usa `eq` sem importar. `getCityInfoByCnpj` quebra se for chamada. Os parâmetros (`cnpj`, `whereClause`, `dados`) não têm tipo, então `tsc --noEmit` falha.
+4. ~~**`db/queries.ts`** sem `eq` e com parâmetros sem tipo~~: ✅ corrigido. `groupData` agora sempre devolve um objeto (vazio quando não há dados). Os erros restantes do `tsc` estão em `lpcController.getAll`.
 5. **Consulta de cidade em `getAll`:** é executada mesmo sem `municipio`/`uf`, com `unaccent(undefined)` e `eq(uf, undefined)`. O `fullJoin` deveria ser `innerJoin`, ou `where` direto. Ela duplica `getCityCoordinates`, que já existe em `queries.ts`.
 6. **`/geojson` com 'SAO PAULO' fixo:** não serve para "todos os postos do Brasil". Falta filtro (município, UF ou bbox), e com resultado vazio o `json_agg` devolve `null`. Para o mapa, vale servir por bounding box ou agrupar (clusters/tiles).
 7. **Filtro `produto` sozinho passa na validação de "sem filtro":** isso devolve o país inteiro, sem limite nem paginação.
