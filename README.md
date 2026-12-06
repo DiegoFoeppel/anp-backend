@@ -36,7 +36,7 @@ Usam Vitest + Supertest com o banco mockado, então não precisam de Postgres. T
 
 | Método e rota | Descrição |
 |---|---|
-| `GET /api/lpc?municipio&uf&cnpj&produto` | postos com preços LPC mais recentes por produto, coordenadas da cidade e filtros (bairros e bandeiras). Exige `municipio`, `uf` ou `cnpj` |
+| `GET /api/lpc?municipio&uf&cnpj&produto` | postos com preços LPC mais recentes por produto (`preco` cru e `precoNumero`), coordenadas da cidade e filtros (bairros e bandeiras). Exige `municipio`, `uf` ou `cnpj` |
 | `GET /api/lpc/coordinates?lat&lng` | postos num raio de 5 km, ordenados por distância |
 | `GET /api/lpc/municipios` | municípios com preços LPC |
 | `GET /api/lpc/:cnpj` | preços LPC de um CNPJ |
