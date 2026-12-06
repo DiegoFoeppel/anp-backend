@@ -24,3 +24,4 @@ Thumbs.db
 /dados_anp_limpo.csv
 /sumiram.json
 /teste.json
+!.env.example
