@@ -20,3 +20,7 @@ logs
 # OS
 .DS_Store
 Thumbs.db
+# local data dumps
+/dados_anp_limpo.csv
+/sumiram.json
+/teste.json
