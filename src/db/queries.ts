@@ -1,7 +1,44 @@
-import { sql } from "drizzle-orm";
+import { and, sql } from "drizzle-orm";
 import { db, mySchema } from ".";
+import { estados, municipios, postosApi } from "./schema";
 
-export const getByCoordinates = async (lat, lng, raioMetros = 5000) => {
+export const getCityInfoByCnpj = async (cnpj) => {
+  const [cityCoordinates] = await db
+    .select({
+      municipio: postosApi.municipio,
+      uf: postosApi.uf,
+    })
+    .from(postosApi)
+    .where(eq(postosApi.cnpj, cnpj));
+
+  return cityCoordinates;
+};
+
+export const getCityCoordinates = async (municipio, uf) => {
+  const [cityCoordinates] = await db
+    .select({
+      nome: municipios.nome,
+      lat: municipios.latitude,
+      lng: municipios.longitude,
+      uf: estados.uf,
+    })
+    .from(municipios)
+    .fullJoin(estados, eq(municipios.codigoUf, estados.codigoUf))
+    .where(
+      and(
+        sql`UPPER(unaccent(${municipios.nome})) = UPPER(unaccent(${municipio}))`,
+        eq(estados.uf, uf),
+      ),
+    );
+
+  return cityCoordinates;
+};
+
+export const getByCoordinates = async (
+  lat: number,
+  lng: number,
+  raioMetros = 5000,
+) => {
   const result = await db.execute(sql`
 
     SELECT 
@@ -49,6 +86,7 @@ export const getPostosEPrecos = async (whereClause) => {
         p.endereco,
         p.municipio AS cidade,
         p.cep,
+        p.uf,
         p.bairro,
         p.latitude AS lat,
         p.longitude AS lng,
@@ -76,6 +114,7 @@ type PostoInfo = {
   endereco: string | null;
   cidade: string | null;
   cep: string | null;
+  uf: string | null;
   bairro: string | null;
   lat: number | null;
   lng: number | null;
@@ -97,6 +136,7 @@ export const groupData = async (dados) => {
     {
       codigoSimp: string;
       cnpj: string;
+      uf: string | null;
       razaoSocial: string | null;
       distribuidora: string | null;
       endereco: string | null;
@@ -129,6 +169,7 @@ export const groupData = async (dados) => {
       accPostos[key] = {
         codigoSimp: row.codigoSimp,
         cnpj: row.cnpj,
+        uf: row.uf,
         razaoSocial: row.razaoSocial,
         distribuidora: row.distribuidora,
         endereco: row.endereco,
