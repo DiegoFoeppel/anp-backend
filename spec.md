@@ -55,3 +55,20 @@ O backend transforma as tabelas abertas da ANP (cadastro de revendedores, camada
 8. `GET /api/postos/geojson` devolve uma `FeatureCollection` válida, com `[lng, lat]`. Aceita filtro de município ou bounding box e devolve `features: []` quando não há resultado.
 9. A busca por município ignora acentos e caixa (`unaccent`).
 10. `npm test` passa sem banco e sem as variáveis de ambiente.
+
+## Status dos critérios de aceite
+
+Atualizado a cada task concluída. Legenda: ✅ atendido · 🟡 parcial · ⬜ pendente.
+
+| # | Status | Observação |
+|---|---|---|
+| 1 | ✅ | `GET /api/lpc` com município e UF |
+| 2 | ✅ | 400 sem filtro; filtro por `cnpj` corrigido |
+| 3 | 🟡 | falta o 400 sem `lat`/`lng` |
+| 4 | ✅ | `DISTINCT ON (produto)` por data mais recente |
+| 5 | ✅ | `LEFT JOIN LATERAL` |
+| 6 | ⬜ | `/municipios` inalcançável (rota `/:id` vem antes) |
+| 7 | ✅ | autocomplete |
+| 8 | 🟡 | município fixo em SAO PAULO; sem filtro nem `features: []` |
+| 9 | ✅ | `unaccent` e `UPPER` |
+| 10 | ✅ | `npm test` roda sem banco |
