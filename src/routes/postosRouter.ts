@@ -12,8 +12,3 @@ router.get("/geojson", getAllGeojson);
 router.get("/cidades", getCitiesAndStates);
 
 export default router;
-
-// router.get("/:city", getPostosByCity);
-// router.get("/:city", getPostosByCity);
-// router.get("/:city", getPostosByCity);
-// router.get("/:cnpj", getPostoByCnpj);

@@ -3,7 +3,6 @@ import { sendInternalError } from "../utils/http";
 import { postos, postosApi } from "../db/schema";
 import { db } from "../db";
 import { eq, getColumns, ilike, sql } from "drizzle-orm";
-import { getMunicipios } from "./lpcController";
 
 const { ogcFid, wkbGeometry, ...rest } = getColumns(postos);
 

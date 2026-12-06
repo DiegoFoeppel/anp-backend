@@ -2,7 +2,6 @@ import Router from "express";
 import {
   getAll,
   getByCnpj,
-  getByFilter,
   getMunicipios,
   getPostosByCoordinates,
   getTeste,
