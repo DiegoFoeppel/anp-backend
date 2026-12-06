@@ -12,6 +12,7 @@ import {
 } from "../db/queries";
 
 import { Request, Response } from "express";
+import { sendInternalError } from "../utils/http";
 import { db } from "../db"; // ajuste o caminho conforme seu projeto
 
 // export const getAll = async (req: Request, res: Response) => {
@@ -161,7 +162,7 @@ export const getMunicipios = async (req: Request, res: Response) => {
     // exemplo quero pegar todos postos de fortaleza, só que o detalhe é,
     // pra fazer isso já tem que ter o join pra ter preços
   } catch (err) {
-    return res.status(400).json({ message: err });
+    return sendInternalError(res, err, "getMunicipios");
   }
 };
 
@@ -201,7 +202,7 @@ export const getPostosByCoordinates = async (req: Request, res: Response) => {
     // exemplo quero pegar todos postos de fortaleza, só que o detalhe é,
     // pra fazer isso já tem que ter o join pra ter preços
   } catch (err) {
-    return res.status(400).json({ message: err });
+    return sendInternalError(res, err, "getPostosByCoordinates");
   }
 };
 
@@ -264,11 +265,7 @@ export const getAll = async (req: Request, res: Response) => {
       },
     });
   } catch (err) {
-    console.error("Erro em getAll:", err);
-    return res.status(500).json({
-      error: "Erro interno do servidor",
-      details: err instanceof Error ? err.message : String(err),
-    });
+    return sendInternalError(res, err, "getAll");
   }
 };
 
@@ -276,7 +273,6 @@ export const getTeste = async (req: Request, res: Response) => {
   try {
     const { municipio, produto } = req.query;
 
-    console.log("muN", municipio);
 
     const conditions = [];
 
@@ -309,7 +305,6 @@ export const getTeste = async (req: Request, res: Response) => {
       .leftJoin(precosLpc, eq(precosLpc.cnpj, postos.cnpjCpf))
       .where(and(...conditions));
 
-    console.log("rows", rows[0]);
 
     if (!rows) {
       return res.status(400).json({ error: "Filtro errado" });
@@ -365,7 +360,7 @@ export const getTeste = async (req: Request, res: Response) => {
     // exemplo quero pegar todos postos de fortaleza, só que o detalhe é,
     // pra fazer isso já tem que ter o join pra ter preços
   } catch (err) {
-    return res.status(400).json({ message: err });
+    return sendInternalError(res, err, "getTeste");
   }
 };
 
@@ -373,7 +368,6 @@ export const getByCnpj = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
 
-    console.log("teste", req.params);
 
     const postos = await db
       .select()
@@ -386,7 +380,7 @@ export const getByCnpj = async (req: Request, res: Response) => {
     // exemplo quero pegar todos postos de fortaleza, só que o detalhe é,
     // pra fazer isso já tem que ter o join pra ter preços
   } catch (err) {
-    return res.status(400).json({ message: err });
+    return sendInternalError(res, err, "getByCnpj");
   }
 };
 
@@ -394,12 +388,11 @@ export const getByFilter = async (req: Request, res: Response) => {
   try {
     const filters = req.query;
 
-    console.log("filt", req.query);
 
     return res.status(200).json({ messagem: "nada ainda" });
     // exemplo quero pegar todos postos de fortaleza, só que o detalhe é,
     // pra fazer isso já tem que ter o join pra ter preços
   } catch (err) {
-    return res.status(400).json({ message: err });
+    return sendInternalError(res, err, "getByFilter");
   }
 };

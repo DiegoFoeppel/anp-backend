@@ -1,4 +1,5 @@
 import { Request, Response } from "express";
+import { sendInternalError } from "../utils/http";
 import { postos, postosApi } from "../db/schema";
 import { db } from "../db";
 import { eq, getColumns, ilike, sql } from "drizzle-orm";
@@ -17,7 +18,7 @@ export const getAll = async (req: Request, res: Response) => {
     // exemplo quero pegar todos postos de fortaleza, só que o detalhe é,
     // pra fazer isso já tem que ter o join pra ter preços
   } catch (err) {
-    return res.status(400).json({ message: err });
+    return sendInternalError(res, err, "getAll");
   }
 };
 
@@ -40,7 +41,7 @@ export const getCitiesAndStates = async (req: Request, res: Response) => {
     // exemplo quero pegar todos postos de fortaleza, só que o detalhe é,
     // pra fazer isso já tem que ter o join pra ter preços
   } catch (err) {
-    return res.status(400).json({ message: err });
+    return sendInternalError(res, err, "getCitiesAndStates");
   }
 };
 
@@ -116,10 +117,6 @@ export const getAllGeojson = async (req: Request, res: Response) => {
 
     return res.status(200).json(data.rows[0].geojson);
   } catch (err) {
-    console.error("Erro em getAllGeojson:", err);
-    return res.status(500).json({
-      error: "Erro interno do servidor",
-      details: err instanceof Error ? err.message : String(err),
-    });
+    return sendInternalError(res, err, "getAllGeojson");
   }
 };

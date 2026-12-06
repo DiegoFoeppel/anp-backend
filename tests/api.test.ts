@@ -86,7 +86,10 @@ describe("GET /api/lpc (getAll)", () => {
     queriesMock.getPostosEPrecos.mockRejectedValue(new Error("db off"));
     const res = await request(app).get("/api/lpc?uf=SP");
     expect(res.status).toBe(500);
-    expect(res.body.details).toBe("db off");
+    expect(res.body).toEqual({
+      error: "internal_error",
+      message: "Erro interno do servidor",
+    });
   });
 
   it("200 ao filtrar por cnpj", async () => {
@@ -176,6 +179,18 @@ describe("/api/postos", () => {
     const res = await request(app).get("/api/postos/geojson?municipio=curitiba");
     expect(res.status).toBe(200);
     expect(res.body.type).toBe("FeatureCollection");
+  });
+
+  it("falha do banco devolve 500 no formato padrão, sem vazar detalhes", async () => {
+    dbMock.selectDistinct.mockImplementation(() => {
+      throw new Error("connection refused: secret-host");
+    });
+    const res = await request(app).get("/api/postos/cidades?cidade=curi");
+    expect(res.status).toBe(500);
+    expect(res.body).toEqual({
+      error: "internal_error",
+      message: "Erro interno do servidor",
+    });
   });
 
   it("GET /geojson sem filtro devolve 400", async () => {
