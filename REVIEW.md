@@ -16,7 +16,7 @@
 
 1. ~~**Typo em `lpcController.getAll`**~~ (`postosCnpj`): já corrigido. O `cidadeCnpj` calculado continua sem uso.
 2. ~~**`getPostosByCoordinates` sem `lat`/`lng`**~~: ✅ corrigido, devolve 400 para coordenadas ausentes ou inválidas e passa números para a query.
-3. **Rota `/municipios` inalcançável:** `/:id` está registrada antes. Basta inverter a ordem.
+3. ~~**Rota `/municipios` inalcançável**~~: ✅ corrigido, `/municipios` agora é registrada antes de `/:id`.
 4. **`db/queries.ts`:** usa `eq` sem importar. `getCityInfoByCnpj` quebra se for chamada. Os parâmetros (`cnpj`, `whereClause`, `dados`) não têm tipo, então `tsc --noEmit` falha.
 5. **Consulta de cidade em `getAll`:** é executada mesmo sem `municipio`/`uf`, com `unaccent(undefined)` e `eq(uf, undefined)`. O `fullJoin` deveria ser `innerJoin`, ou `where` direto. Ela duplica `getCityCoordinates`, que já existe em `queries.ts`.
 6. **`/geojson` com 'SAO PAULO' fixo:** não serve para "todos os postos do Brasil". Falta filtro (município, UF ou bbox), e com resultado vazio o `json_agg` devolve `null`. Para o mapa, vale servir por bounding box ou agrupar (clusters/tiles).
@@ -33,4 +33,4 @@
 `npm test` (Vitest + Supertest, sem banco real; o banco é mockado):
 
 - `tests/groupData.test.ts`: agrupamento, posto sem preço, CNPJ nulo e filtros únicos.
-- `tests/api.test.ts`: todas as rotas. O bug 3 e a limitação do GeoJSON fixo (item 6) estão marcados com `it.fails`. O teste passa hoje porque o bug existe. Quando você corrigir, o Vitest vai acusar falha e é só remover o `.fails`.
+- `tests/api.test.ts`: todas as rotas. A limitação do GeoJSON fixo (item 6) está marcada com `it.fails`. O teste passa hoje porque o bug existe. Quando você corrigir, o Vitest vai acusar falha e é só remover o `.fails`.

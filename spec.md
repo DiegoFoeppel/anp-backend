@@ -67,7 +67,7 @@ Atualizado a cada task concluída. Legenda: ✅ atendido · 🟡 parcial · ⬜ 
 | 3 | ✅ | 400 sem `lat`/`lng` ou com valores inválidos |
 | 4 | ✅ | `DISTINCT ON (produto)` por data mais recente |
 | 5 | ✅ | `LEFT JOIN LATERAL` |
-| 6 | ⬜ | `/municipios` inalcançável (rota `/:id` vem antes) |
+| 6 | ✅ | `/municipios` registrada antes de `/:id` |
 | 7 | ✅ | autocomplete |
 | 8 | 🟡 | município fixo em SAO PAULO; sem filtro nem `features: []` |
 | 9 | ✅ | `unaccent` e `UPPER` |
