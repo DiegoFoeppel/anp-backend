@@ -20,7 +20,7 @@
 4. ~~**`db/queries.ts`** sem `eq` e com parâmetros sem tipo~~: ✅ corrigido. `groupData` agora sempre devolve um objeto (vazio quando não há dados). Os erros restantes do `tsc` estão em `lpcController.getAll`.
 5. ~~**Consulta de cidade em `getAll`**~~: ✅ corrigido. Usa `getCityCoordinates` (com `innerJoin`) só quando município e UF são conhecidos, vindos da busca ou do primeiro posto. Sem cidade conhecida, devolve `cidade: null`. Logs de debug e código morto removidos.
 6. ~~**`/geojson` com 'SAO PAULO' fixo**~~: ✅ corrigido. Aceita `municipio`, `uf` e `bbox` (`minLng,minLat,maxLng,maxLat`), exige ao menos um filtro, ignora postos sem coordenada e devolve `features: []` quando não há resultado. Falta ainda clusterizar ou paginar para o mapa do país inteiro.
-7. **Filtro `produto` sozinho passa na validação de "sem filtro":** isso devolve o país inteiro, sem limite nem paginação.
+7. ~~**Filtro `produto` sozinho**~~: ✅ corrigido. A busca exige `municipio`, `uf` ou `cnpj`. Continua sem paginação para buscas por UF inteira.
 8. **Tratamento de erro inconsistente:** `catch` devolve 400 com `{ message: err }`, e um `Error` serializa como `{}`. Erros internos deveriam ser 500, com um middleware de erro único. Há `console.log` de debug espalhado.
 9. **Preço como texto com vírgula (`"7,29"`):** o frontend precisa converter. O ideal é uma coluna numérica (a `precoRevendaNum` está comentada no schema) ou conversão na query.
 10. **Índices e extensões não estão versionados:** não há migrations nem SQL de criação. Faltam índices GIST em `postos_via_api(lat, lng)`, índices em `precos_lpc(cnpj, produto, data_coleta)` e `postos_via_api(municipio, uf, cnpj)`. Sem eles o `LATERAL` faz varredura completa.

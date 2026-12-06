@@ -46,7 +46,7 @@ O backend transforma as tabelas abertas da ANP (cadastro de revendedores, camada
 ## Critérios de aceite
 
 1. `GET /api/lpc?municipio=SAO PAULO&uf=SP` devolve 200 com `postos[]` (cada um com `cnpj`, localização e `precos[]`), `cidade` com lat/lng e `filtros.bairros/bandeiras` ordenados.
-2. `GET /api/lpc` sem nenhum filtro devolve 400. Um filtro por `cnpj` devolve 200.
+2. `GET /api/lpc` sem `municipio`, `uf` ou `cnpj` devolve 400. Um filtro por `cnpj` devolve 200.
 3. `GET /api/lpc/coordinates?lat&lng` devolve postos ordenados por distância e `totalPostos`. Sem `lat`/`lng`, devolve 400 imediatamente.
 4. Cada produto aparece uma vez por posto, com a data de coleta mais recente.
 5. Um posto sem LPC aparece com `precos: []`.
