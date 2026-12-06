@@ -16,7 +16,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Architecture
 
-Express 5 + Drizzle ORM (`drizzle-orm/node-postgres`) API over Brazilian ANP fuel-station data. The project is ESM (`"type": "module"`) but `tsconfig.json` uses `module: commonjs`. Imports in the code are extensionless, with an occasional `.js` suffix.
+Express 5 + Drizzle ORM (`drizzle-orm/node-postgres`) API over Brazilian ANP fuel-station data. The project is ESM (`"type": "module"`, tsconfig `module: esnext` with bundler resolution). Imports are extensionless.
 
 - `src/index.ts` starts the server. `src/server.ts` builds the app and mounts `/api/postos` and `/api/lpc`.
 - Layers: `routes/` → `controllers/` → `db/queries.ts`. Controllers also run inline Drizzle or raw `sql` queries. Large blocks of old code are commented out in the controllers and routes.
@@ -32,9 +32,7 @@ Express 5 + Drizzle ORM (`drizzle-orm/node-postgres`) API over Brazilian ANP fue
 
 ## Known rough edges
 
-- `routes/lpcRouter.ts` registers `/:id` before `/municipios`, so `/municipios` is unreachable.
-- `db/queries.ts` uses `eq` without importing it, and some parameters are untyped, so `tsc --noEmit` will report errors. `tsx` doesn't type-check, so it still runs.
-- Code comments and identifiers are mostly in Portuguese.
+See `REVIEW.md` for the current list of pending improvements. It is updated as items are fixed, and `spec.md` tracks the acceptance criteria. Code comments and identifiers are mostly in Portuguese.
 
 ## Git workflow
 

@@ -26,7 +26,7 @@
 10. **Índices e extensões não estão versionados:** não há migrations nem SQL de criação. Faltam índices GIST em `postos_via_api(lat, lng)`, índices em `precos_lpc(cnpj, produto, data_coleta)` e `postos_via_api(municipio, uf, cnpj)`. Sem eles o `LATERAL` faz varredura completa.
 11. **Duas tabelas de postos** (`postos` e `postos_via_api`) usadas por endpoints diferentes (`/api/postos` e `/api/lpc/teste` usam `postos`; as demais usam `postos_via_api`). Convém consolidar.
 12. **Organização:** 🟡 parcial. Código comentado, `getByFilter` placeholder e imports sem uso foram removidos, e já existem `README.md` e `.env.example`. Pendentes: a rota `/api/lpc/teste` (`getTeste`, que usa a tabela legada `postos`, ligada ao item 11) e os scripts de carga soltos em `src/` (`teste.ts`, `testando.ts`, `data.ts`, `convert.ts`), com dados e caminhos fixos.
-13. **Configuração:** `tsconfig` com `module: commonjs` num pacote `"type": "module"`. `index.ts` não importa `dotenv` (funciona só porque `db/index.ts` o importa). O `PORT` deveria ter fallback tipado.
+13. ~~**Configuração**~~: ✅ corrigido. `tsconfig` com `module: esnext` e `moduleResolution: bundler`, `index.ts` importa `dotenv` e `PORT` é convertido para número.
 
 ## Testes adicionados
 
