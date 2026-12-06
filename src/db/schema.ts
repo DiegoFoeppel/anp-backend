@@ -11,6 +11,10 @@ import {
   char,
   jsonb,
   timestamp,
+  varchar,
+  real,
+  boolean,
+  foreignKey,
 } from "drizzle-orm/pg-core";
 
 // Tipo customizado pra coluna de geometria do PostGIS (wkb_geometry).
@@ -173,3 +177,33 @@ export const postosApi = postosCombustivel.table("postos_via_api", {
     .defaultNow()
     .notNull(),
 });
+
+export const estados = postosCombustivel.table("estados", {
+  codigoUf: integer("codigo_uf").primaryKey(),
+  uf: varchar("uf", { length: 2 }).notNull(),
+  nome: varchar("nome", { length: 100 }).notNull(),
+  latitude: real("latitude").notNull(),
+  longitude: real("longitude").notNull(),
+  regiao: varchar("regiao", { length: 12 }).notNull(),
+});
+
+export const municipios = postosCombustivel.table(
+  "municipios",
+  {
+    codigoIbge: integer("codigo_ibge").primaryKey(),
+    nome: varchar("nome", { length: 100 }).notNull(),
+    latitude: real("latitude").notNull(),
+    longitude: real("longitude").notNull(),
+    capital: boolean("capital").notNull(),
+    codigoUf: integer("codigo_uf").notNull(),
+    siafiId: varchar("siafi_id", { length: 4 }).notNull().unique(),
+    ddd: integer("ddd").notNull(),
+    fusoHorario: varchar("fuso_horario", { length: 32 }).notNull(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.codigoUf],
+      foreignColumns: [estados.codigoUf],
+    }),
+  ],
+);
