@@ -123,6 +123,13 @@ type PostoInfo = {
   dataColeta: string | null;
 };
 
+// "7,29" -> 7.29. Devolve null para valores vazios ou inválidos.
+export const parsePreco = (preco: string | null | undefined): number | null => {
+  if (!preco) return null;
+  const n = Number(String(preco).replace(/[R$s]/g, "").replace(",", "."));
+  return Number.isFinite(n) ? n : null;
+};
+
 export const groupData = async (dados: unknown[] | undefined | null) => {
   const rows = (dados ?? []) as Array<PostoInfo>;
 
@@ -146,6 +153,7 @@ export const groupData = async (dados: unknown[] | undefined | null) => {
       precos: {
         produto: string;
         preco: string | null;
+        precoNumero: number | null;
         dataColeta: string | null;
       }[];
     }
@@ -186,6 +194,7 @@ export const groupData = async (dados: unknown[] | undefined | null) => {
       accPostos[key].precos.push({
         produto: row.produto,
         preco: row.preco,
+        precoNumero: parsePreco(row.preco),
         dataColeta: row.dataColeta,
       });
     }

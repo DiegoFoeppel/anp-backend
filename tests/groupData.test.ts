@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 
 vi.mock("../src/db", () => ({ db: {}, mySchema: {} }));
 
-import { groupData } from "../src/db/queries";
+import { groupData, parsePreco } from "../src/db/queries";
 
 const base = {
   codigoSimp: "1",
@@ -36,8 +36,8 @@ describe("groupData", () => {
     ]);
     expect(Object.keys(r.accPostos)).toEqual([base.cnpj]);
     expect(r.accPostos[base.cnpj].precos).toEqual([
-      { produto: "GASOLINA", preco: "6,10", dataColeta: "2026-12-01" },
-      { produto: "ETANOL", preco: "4,50", dataColeta: "2026-12-01" },
+      { produto: "GASOLINA", preco: "6,10", precoNumero: 6.1, dataColeta: "2026-12-01" },
+      { produto: "ETANOL", preco: "4,50", precoNumero: 4.5, dataColeta: "2026-12-01" },
     ]);
   });
 
@@ -60,4 +60,22 @@ describe("groupData", () => {
     expect([...r.setBairros]).toEqual(["CENTRO"]);
     expect([...r.setBandeiras].sort()).toEqual(["IPIRANGA", "SHELL"]);
   });
+});
+
+describe("parsePreco", () => {
+  it.each([
+    ["7,29", 7.29],
+    ["7.29", 7.29],
+    ["R$ 5,59", 5.59],
+    ["100", 100],
+  ])("converte %s para %s", (entrada, esperado) => {
+    expect(parsePreco(entrada)).toBe(esperado);
+  });
+
+  it.each([[null], [undefined], [""], ["abc"]])(
+    "devolve null para %s",
+    (entrada) => {
+      expect(parsePreco(entrada as any)).toBeNull();
+    },
+  );
 });
