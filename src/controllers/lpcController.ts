@@ -1,6 +1,4 @@
 import {
-  estados,
-  municipios,
   postos,
   postosApi,
   precosLpc,
@@ -14,7 +12,7 @@ import {
 } from "../db/queries";
 
 import { Request, Response } from "express";
-import { db, mySchema } from "../db"; // ajuste o caminho conforme seu projeto
+import { db } from "../db"; // ajuste o caminho conforme seu projeto
 
 // export const getAll = async (req: Request, res: Response) => {
 //   try {
