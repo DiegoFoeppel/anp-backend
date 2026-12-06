@@ -42,7 +42,7 @@ Usam Vitest + Supertest com o banco mockado, então não precisam de Postgres. T
 | `GET /api/lpc/:cnpj` | preços LPC de um CNPJ |
 | `GET /api/postos` | lista de postos do cadastro geoespacial (limitada) |
 | `GET /api/postos/cidades?cidade=` | autocomplete de cidade/UF, a partir de 2 caracteres |
-| `GET /api/postos/geojson` | postos como `FeatureCollection` de pontos |
+| `GET /api/postos/geojson?municipio&uf&bbox` | postos como `FeatureCollection` de pontos. `bbox=minLng,minLat,maxLng,maxLat`. Exige ao menos um filtro |
 
 O status de cada endpoint e as pendências estão em [`spec.md`](spec.md) e [`REVIEW.md`](REVIEW.md).
 

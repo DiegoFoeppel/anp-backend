@@ -19,7 +19,7 @@
 3. ~~**Rota `/municipios` inalcançável**~~: ✅ corrigido, `/municipios` agora é registrada antes de `/:id`.
 4. ~~**`db/queries.ts`** sem `eq` e com parâmetros sem tipo~~: ✅ corrigido. `groupData` agora sempre devolve um objeto (vazio quando não há dados). Os erros restantes do `tsc` estão em `lpcController.getAll`.
 5. ~~**Consulta de cidade em `getAll`**~~: ✅ corrigido. Usa `getCityCoordinates` (com `innerJoin`) só quando município e UF são conhecidos, vindos da busca ou do primeiro posto. Sem cidade conhecida, devolve `cidade: null`. Logs de debug e código morto removidos.
-6. **`/geojson` com 'SAO PAULO' fixo:** não serve para "todos os postos do Brasil". Falta filtro (município, UF ou bbox), e com resultado vazio o `json_agg` devolve `null`. Para o mapa, vale servir por bounding box ou agrupar (clusters/tiles).
+6. ~~**`/geojson` com 'SAO PAULO' fixo**~~: ✅ corrigido. Aceita `municipio`, `uf` e `bbox` (`minLng,minLat,maxLng,maxLat`), exige ao menos um filtro, ignora postos sem coordenada e devolve `features: []` quando não há resultado. Falta ainda clusterizar ou paginar para o mapa do país inteiro.
 7. **Filtro `produto` sozinho passa na validação de "sem filtro":** isso devolve o país inteiro, sem limite nem paginação.
 8. **Tratamento de erro inconsistente:** `catch` devolve 400 com `{ message: err }`, e um `Error` serializa como `{}`. Erros internos deveriam ser 500, com um middleware de erro único. Há `console.log` de debug espalhado.
 9. **Preço como texto com vírgula (`"7,29"`):** o frontend precisa converter. O ideal é uma coluna numérica (a `precoRevendaNum` está comentada no schema) ou conversão na query.
@@ -33,4 +33,4 @@
 `npm test` (Vitest + Supertest, sem banco real; o banco é mockado):
 
 - `tests/groupData.test.ts`: agrupamento, posto sem preço, CNPJ nulo e filtros únicos.
-- `tests/api.test.ts`: todas as rotas. A limitação do GeoJSON fixo (item 6) está marcada com `it.fails`. O teste passa hoje porque o bug existe. Quando você corrigir, o Vitest vai acusar falha e é só remover o `.fails`.
+- `tests/api.test.ts`: todas as rotas. Bugs conhecidos que ainda não foram corrigidos entram como `it.fails`. Hoje não há nenhum.

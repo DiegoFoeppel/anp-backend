@@ -69,6 +69,6 @@ Atualizado a cada task concluída. Legenda: ✅ atendido · 🟡 parcial · ⬜ 
 | 5 | ✅ | `LEFT JOIN LATERAL` |
 | 6 | ✅ | `/municipios` registrada antes de `/:id` |
 | 7 | ✅ | autocomplete |
-| 8 | 🟡 | município fixo em SAO PAULO; sem filtro nem `features: []` |
+| 8 | ✅ | filtros `municipio`, `uf` e `bbox`; `features: []` quando vazio |
 | 9 | ✅ | `unaccent` e `UPPER` |
 | 10 | ✅ | `npm test` roda sem banco |
