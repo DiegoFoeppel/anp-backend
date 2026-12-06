@@ -1,4 +1,10 @@
-import { postos, postosApi, precosLpc } from "../db/schema";
+import {
+  estados,
+  municipios,
+  postos,
+  postosApi,
+  precosLpc,
+} from "../db/schema";
 import { and, eq, sql, SQL } from "drizzle-orm";
 import { getByCoordinates, getPostosEPrecos, groupData } from "../db/queries";
 
@@ -185,7 +191,7 @@ export const getPostosByCoordinates = async (req: Request, res: Response) => {
 
 export const getAll = async (req: Request, res: Response) => {
   try {
-    const { municipio, cnpj, produto } = req.query;
+    const { municipio, cnpj, produto, uf } = req.query;
 
     const filtros: any[] = [];
 
@@ -197,8 +203,18 @@ export const getAll = async (req: Request, res: Response) => {
       filtros.push(sql`p.cnpj = ${String(cnpj)}`);
     }
 
+    if (uf) {
+      filtros.push(sql`p.uf = ${String(uf)}`);
+    }
+
     if (produto) {
       filtros.push(sql`pr.produto = ${String(produto)}`);
+    }
+
+    if (filtros.length == 0) {
+      return res
+        .status(400)
+        .send({ error: "no filters", message: "please provide a filter" });
     }
 
     const whereClause =
@@ -208,12 +224,42 @@ export const getAll = async (req: Request, res: Response) => {
 
     const postosAgrupados = await groupData(dados.rows);
 
+    console.log("Postos", postosAgrupados);
+
     const { accPostos, setBandeiras, setBairros } = postosAgrupados;
+
+    let cidadeCnpj = {};
+
+    let postoCnpj = Object.values(accPostos)[0];
+
+    console.log("postos t", postoCnpj);
+    if (cnpj) {
+      cidadeCnpj = {
+        municipio: postoCnpj.cidade,
+        uf: postoCnpj.uf,
+      };
+    }
+
+    const [cityCoordinates] = await db
+      .select({
+        nome: municipios.nome,
+        lat: municipios.latitude,
+        lng: municipios.longitude,
+        uf: estados.uf,
+      })
+      .from(municipios)
+      .fullJoin(estados, eq(municipios.codigoUf, estados.codigoUf))
+      .where(
+        and(
+          sql`UPPER(unaccent(${municipios.nome})) = UPPER(unaccent(${municipio}))`,
+          eq(estados.uf, uf),
+        ),
+      );
 
     //Retorna ordenado alfabeticamente para facilitar o uso no Frontend
     return res.status(200).json({
       postos: Object.values(accPostos),
-      cidade: municipio,
+      cidade: cityCoordinates,
       filtros: {
         bairros: Array.from(setBairros).sort(),
         bandeiras: Array.from(setBandeiras).sort(),
