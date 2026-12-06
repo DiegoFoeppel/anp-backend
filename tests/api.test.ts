@@ -166,17 +166,40 @@ describe("/api/postos", () => {
 
   it("GET /geojson devolve uma FeatureCollection", async () => {
     const fc = { type: "FeatureCollection", features: [] };
-    dbMock.execute.mockResolvedValue({ rows: [{ json_build_object: fc }] });
-    const res = await request(app).get("/api/postos/geojson");
+    dbMock.execute.mockResolvedValue({ rows: [{ geojson: fc }] });
+    const res = await request(app).get("/api/postos/geojson?municipio=curitiba");
     expect(res.status).toBe(200);
     expect(res.body.type).toBe("FeatureCollection");
   });
 
-  // Limitação conhecida: o município está fixo em 'SAO PAULO' na query.
-  it.fails("GET /geojson aceita filtro de município", async () => {
-    dbMock.execute.mockResolvedValue({ rows: [{ json_build_object: {} }] });
-    await request(app).get("/api/postos/geojson?municipio=CURITIBA");
+  it("GET /geojson sem filtro devolve 400", async () => {
+    const res = await request(app).get("/api/postos/geojson");
+    expect(res.status).toBe(400);
+    expect(dbMock.execute).not.toHaveBeenCalled();
+  });
+
+  it("GET /geojson usa o município informado como bind, em maiúsculas", async () => {
+    dbMock.execute.mockResolvedValue({ rows: [{ geojson: {} }] });
+    await request(app).get("/api/postos/geojson?municipio=curitiba");
     const sqlText = JSON.stringify(dbMock.execute.mock.calls[0][0]);
+    expect(sqlText).toContain("CURITIBA");
     expect(sqlText).not.toContain("SAO PAULO");
   });
+
+  it("GET /geojson aceita bbox válido", async () => {
+    dbMock.execute.mockResolvedValue({
+      rows: [{ geojson: { type: "FeatureCollection", features: [] } }],
+    });
+    const res = await request(app).get("/api/postos/geojson?bbox=-47,-24,-46,-23");
+    expect(res.status).toBe(200);
+    expect(res.body.features).toEqual([]);
+  });
+
+  it.each(["1,2,3", "a,b,c,d", "-46,-23,-47,-24"])(
+    "GET /geojson devolve 400 para bbox inválido (%s)",
+    async (bbox) => {
+      const res = await request(app).get(`/api/postos/geojson?bbox=${bbox}`);
+      expect(res.status).toBe(400);
+    },
+  );
 });
