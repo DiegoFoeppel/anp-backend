@@ -64,7 +64,7 @@ Atualizado a cada task concluída. Legenda: ✅ atendido · 🟡 parcial · ⬜ 
 |---|---|---|
 | 1 | ✅ | `GET /api/lpc` com município e UF |
 | 2 | ✅ | 400 sem filtro; filtro por `cnpj` corrigido |
-| 3 | 🟡 | falta o 400 sem `lat`/`lng` |
+| 3 | ✅ | 400 sem `lat`/`lng` ou com valores inválidos |
 | 4 | ✅ | `DISTINCT ON (produto)` por data mais recente |
 | 5 | ✅ | `LEFT JOIN LATERAL` |
 | 6 | ⬜ | `/municipios` inalcançável (rota `/:id` vem antes) |
