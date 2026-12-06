@@ -1,8 +1,8 @@
-import { and, sql } from "drizzle-orm";
+import { and, eq, sql, SQL } from "drizzle-orm";
 import { db, mySchema } from ".";
 import { estados, municipios, postosApi } from "./schema";
 
-export const getCityInfoByCnpj = async (cnpj) => {
+export const getCityInfoByCnpj = async (cnpj: string) => {
   const [cityCoordinates] = await db
     .select({
       municipio: postosApi.municipio,
@@ -14,7 +14,7 @@ export const getCityInfoByCnpj = async (cnpj) => {
   return cityCoordinates;
 };
 
-export const getCityCoordinates = async (municipio, uf) => {
+export const getCityCoordinates = async (municipio: string, uf: string) => {
   const [cityCoordinates] = await db
     .select({
       nome: municipios.nome,
@@ -76,7 +76,7 @@ export const getByCoordinates = async (
   return result;
 };
 
-export const getPostosEPrecos = async (whereClause) => {
+export const getPostosEPrecos = async (whereClause: SQL) => {
   const result = await db.execute(sql`
       SELECT 
         p.codigo_simp as "codigoSimp",
@@ -123,10 +123,8 @@ type PostoInfo = {
   dataColeta: string | null;
 };
 
-export const groupData = async (dados) => {
-  if (!dados) return;
-
-  const rows = dados as Array<PostoInfo>;
+export const groupData = async (dados: unknown[] | undefined | null) => {
+  const rows = (dados ?? []) as Array<PostoInfo>;
 
   const setBairros = new Set<string>();
   const setBandeiras = new Set<string>();

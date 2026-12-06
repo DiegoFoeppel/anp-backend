@@ -22,8 +22,11 @@ const base = {
 };
 
 describe("groupData", () => {
-  it("retorna undefined quando não há dados", async () => {
-    expect(await groupData(undefined)).toBeUndefined();
+  it("retorna estrutura vazia quando não há dados", async () => {
+    const r = await groupData(undefined);
+    expect(r.accPostos).toEqual({});
+    expect(r.setBairros.size).toBe(0);
+    expect(r.setBandeiras.size).toBe(0);
   });
 
   it("agrupa várias linhas do mesmo CNPJ em um único posto com lista de preços", async () => {
@@ -31,8 +34,8 @@ describe("groupData", () => {
       { ...base, produto: "GASOLINA", preco: "6,10", dataColeta: "2026-12-01" },
       { ...base, produto: "ETANOL", preco: "4,50", dataColeta: "2026-12-01" },
     ]);
-    expect(Object.keys(r!.accPostos)).toEqual([base.cnpj]);
-    expect(r!.accPostos[base.cnpj].precos).toEqual([
+    expect(Object.keys(r.accPostos)).toEqual([base.cnpj]);
+    expect(r.accPostos[base.cnpj].precos).toEqual([
       { produto: "GASOLINA", preco: "6,10", dataColeta: "2026-12-01" },
       { produto: "ETANOL", preco: "4,50", dataColeta: "2026-12-01" },
     ]);
@@ -40,12 +43,12 @@ describe("groupData", () => {
 
   it("posto sem preço LPC aparece com precos vazio", async () => {
     const r = await groupData([base]);
-    expect(r!.accPostos[base.cnpj].precos).toEqual([]);
+    expect(r.accPostos[base.cnpj].precos).toEqual([]);
   });
 
   it("ignora linhas sem CNPJ", async () => {
     const r = await groupData([{ ...base, cnpj: null }]);
-    expect(Object.keys(r!.accPostos)).toHaveLength(0);
+    expect(Object.keys(r.accPostos)).toHaveLength(0);
   });
 
   it("coleta bairros e bandeiras únicos, ignorando vazios", async () => {
@@ -54,7 +57,7 @@ describe("groupData", () => {
       { ...base, cnpj: "22222222000122", bairro: "CENTRO" },
       { ...base, cnpj: "33333333000133", bairro: null, distribuidora: "SHELL" },
     ]);
-    expect([...r!.setBairros]).toEqual(["CENTRO"]);
-    expect([...r!.setBandeiras].sort()).toEqual(["IPIRANGA", "SHELL"]);
+    expect([...r.setBairros]).toEqual(["CENTRO"]);
+    expect([...r.setBandeiras].sort()).toEqual(["IPIRANGA", "SHELL"]);
   });
 });
