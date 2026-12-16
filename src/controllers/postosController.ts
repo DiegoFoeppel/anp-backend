@@ -2,7 +2,7 @@ import { Request, Response } from "express";
 import { sendInternalError } from "../utils/http";
 import { postos, postosApi } from "../db/schema";
 import { db } from "../db";
-import { eq, getColumns, ilike, sql } from "drizzle-orm";
+import { getColumns, sql } from "drizzle-orm";
 
 const { ogcFid, wkbGeometry, ...rest } = getColumns(postos);
 
@@ -32,7 +32,10 @@ export const getCitiesAndStates = async (req: Request, res: Response) => {
     const data = await db
       .selectDistinct({ municipio: postosApi.municipio, uf: postosApi.uf })
       .from(postosApi)
-      .where(ilike(postosApi.municipio, `%${cidade}%`))
+      // unaccent nos dois lados: "são paulo" encontra "SAO PAULO"
+      .where(
+        sql`unaccent(${postosApi.municipio}) ILIKE unaccent(${`%${cidade}%`})`,
+      )
       .orderBy(postosApi.municipio)
       .limit(20);
 
