@@ -28,6 +28,12 @@
 12. **Organização:** 🟡 parcial. Código comentado, `getByFilter` placeholder e imports sem uso foram removidos, e já existem `README.md` e `.env.example`. Pendentes: a rota `/api/lpc/teste` (`getTeste`, que usa a tabela legada `postos`, ligada ao item 11) e os scripts de carga soltos em `src/` (`teste.ts`, `testando.ts`, `data.ts`, `convert.ts`), com dados e caminhos fixos.
 13. ~~**Configuração**~~: ✅ corrigido. `tsconfig` com `module: esnext` e `moduleResolution: bundler`, `index.ts` importa `dotenv` e `PORT` é convertido para número.
 
+## Carga do LPC
+
+- ✅ Importador semanal em `src/import/` (`npm run importar:lpc`), que recompõe os zeros do CNPJ e do CEP.
+- ✅ `GET /api/postos/cidades` ignora acentos.
+- Pendente: `schema.ts` declara `preco_revenda` como texto, mas no banco é `double precision`.
+
 ## Testes adicionados
 
 `npm test` (Vitest + Supertest, sem banco real; o banco é mockado):

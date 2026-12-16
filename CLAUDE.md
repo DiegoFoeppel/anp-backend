@@ -7,6 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `npm run dev` — runs `tsx watch src/index.ts` (listens on `PORT`, default 8001).
 - `npm test` — Vitest + Supertest with the DB mocked (no Postgres needed). Single test: `npx vitest run tests/api.test.ts -t "name"`. Tests marked `it.fails` document known bugs; remove `.fails` once the bug is fixed.
 - No build or lint setup. Type-check manually with `npx tsc --noEmit`.
+- `npm run importar:lpc -- "file.xlsx"` loads the weekly ANP price file into `precos_lpc` (`--simular` for a dry run). Code in `src/import/`; it uses `pg` directly because the table differs from `db/schema.ts`.
 - `spec.md` holds the product spec and `REVIEW.md` the code review.
 - Scripts in `src/` (`testando.ts`, `teste.ts`, `data.ts`, `convert.ts`) are one-off data scripts run with `npx tsx src/<file>.ts`. They are not part of the server.
 
@@ -23,7 +24,7 @@ Express 5 + Drizzle ORM (`drizzle-orm/node-postgres`) API over Brazilian ANP fue
 - The database uses Postgres schema `postos_combustivel`, defined in `db/schema.ts`. It requires the **PostGIS** and **unaccent** extensions, and queries use `ST_Distance`/`ST_MakePoint` and `unaccent()`. Main tables:
   - `postos_via_api`: stations from the ANP revendedores API, keyed by `codigo_simp`. This is the main station table.
   - `posto_produtos`: products per station, linked by `codigo_simp`.
-  - `precos_lpc`: weekly price survey (LPC). It has no PK. `preco_revenda` is stored as text with a decimal comma, such as `"7,29"`.
+  - `precos_lpc`: weekly price survey (LPC). It has no PK. In the real database `preco_revenda` is `double precision` (`schema.ts` still says text) and there is an extra `preco_revenda_num` column.
   - `postos`: the GeoMapsANP geospatial layer, with a PostGIS `wkb_geometry`.
   - `revendedores`: legacy cadastral data.
   - `estados` and `municipios`: lookup tables with coordinates.
@@ -37,8 +38,9 @@ See `REVIEW.md` for the current list of pending improvements. It is updated as i
 ## Git workflow
 
 - Write commit messages in English, following Conventional Commits (`feat:`, `fix:`, `test:`, `docs:`, `refactor:`, `chore:`), with an optional scope such as `fix(lpc): ...`.
-- Keep commits small and focused: one logical change per commit, never one big commit. Split unrelated changes (code, tests, docs, config) into separate commits and stage only the files for that change.
+- **Never commit right after implementing.** Finish the phase, run the tests of both projects (`anp-backend` and `anp-project`) to check nothing broke, then stop and wait for the user to try it. Commit only after they say so: they usually want adjustments first, and committing early means rewriting history.
+- Group commits by related change (e.g. several UI tweaks together). Don't split every tiny edit, such as an icon swap, and don't pack many unrelated features into one commit.
 - Use a short imperative subject line (about 50 characters or fewer). When the change isn't obvious, add a body that says what changed and why.
-- Run `npm test` before every commit. If tests fail, don't commit: show the failing test and where the error is (file and line), then fix it or report it to the user.
+- If tests fail, show the failing test and where the error is (file and line), then fix it or report it.
 - Don't commit `.env`, data dumps (`*.csv`, `*.json` in the repo root), or scratch scripts unless asked.
-- Only commit or push when the user asks.
+- Only push when the user asks.
