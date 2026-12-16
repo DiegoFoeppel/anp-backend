@@ -48,7 +48,16 @@ export const getPostosByCoordinates = async (req: Request, res: Response) => {
       });
     }
 
-    const postos = await getByCoordinates(lat, lng);
+    // em metros; o teto evita devolver uma cidade inteira de uma vez
+    const raio = req.query.raio === undefined ? 5000 : Number(req.query.raio);
+    if (!Number.isFinite(raio) || raio < 100 || raio > 20000) {
+      return res.status(400).json({
+        error: "invalid radius",
+        message: "raio must be a number of meters between 100 and 20000",
+      });
+    }
+
+    const postos = await getByCoordinates(lat, lng, raio);
 
     const postosAgrupados = await groupData(postos.rows);
 
@@ -56,14 +65,13 @@ export const getPostosByCoordinates = async (req: Request, res: Response) => {
 
     return res.status(200).json({
       postos: Object.values(accPostos),
-      totalPostos: postos.rowCount,
+      // a consulta tem uma linha por preço: o total é o de postos agrupados
+      totalPostos: Object.keys(accPostos).length,
       filtros: {
         bairros: Array.from(setBairros).sort(),
         bandeiras: Array.from(setBandeiras).sort(),
       },
     });
-    // exemplo quero pegar todos postos de fortaleza, só que o detalhe é,
-    // pra fazer isso já tem que ter o join pra ter preços
   } catch (err) {
     return sendInternalError(res, err, "getPostosByCoordinates");
   }

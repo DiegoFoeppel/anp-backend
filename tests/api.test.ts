@@ -112,6 +112,27 @@ describe("GET /api/lpc/coordinates", () => {
     expect(res.body.postos[0].cnpj).toBe(linha.cnpj);
   });
 
+  it("conta postos, não linhas de preço, e devolve a distância", async () => {
+    queriesMock.getByCoordinates.mockResolvedValue({
+      rows: [
+        { ...linha, distancia_metros: 1234.6 },
+        { ...linha, produto: "ETANOL", distancia_metros: 1234.6 },
+      ],
+      rowCount: 2,
+    });
+    const res = await request(app).get("/api/lpc/coordinates?lat=-23.5&lng=-46.6");
+    expect(res.body.totalPostos).toBe(1);
+    expect(res.body.postos[0].distancia).toBe(1235);
+  });
+
+  it("400 para raio fora do intervalo", async () => {
+    const res = await request(app).get(
+      "/api/lpc/coordinates?lat=-23.5&lng=-46.6&raio=500000",
+    );
+    expect(res.status).toBe(400);
+    expect(queriesMock.getByCoordinates).not.toHaveBeenCalled();
+  });
+
   it("400 quando lat/lng ausentes", async () => {
     const res = await request(app).get("/api/lpc/coordinates");
     expect(res.status).toBe(400);
@@ -129,7 +150,7 @@ describe("GET /api/lpc/coordinates", () => {
   it("passa lat/lng como número para a query", async () => {
     queriesMock.getByCoordinates.mockResolvedValue({ rows: [], rowCount: 0 });
     await request(app).get("/api/lpc/coordinates?lat=-23.5&lng=-46.6");
-    expect(queriesMock.getByCoordinates).toHaveBeenCalledWith(-23.5, -46.6);
+    expect(queriesMock.getByCoordinates).toHaveBeenCalledWith(-23.5, -46.6, 5000);
   });
 });
 

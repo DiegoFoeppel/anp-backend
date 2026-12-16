@@ -15,7 +15,7 @@ O backend transforma as tabelas abertas da ANP (cadastro de revendedores, camada
 | RF1 | Buscar postos com preços por município, UF, CNPJ e/ou produto, devolvendo os postos agrupados com a lista de preços mais recentes por produto. | `GET /api/lpc` |
 | RF2 | Devolver as coordenadas do município buscado, para centralizar o mapa. | `GET /api/lpc` (campo `cidade`) |
 | RF3 | Devolver, junto com os postos, os valores únicos de bairros e bandeiras, para os filtros do dashboard. | `GET /api/lpc` e `/coordinates` |
-| RF4 | Buscar postos num raio (padrão 5 km) a partir de uma coordenada, ordenados por distância, com preços. | `GET /api/lpc/coordinates?lat&lng` |
+| RF4 | Buscar postos num raio (`raio` em metros, 100 a 20000, padrão 5000) a partir de uma coordenada, ordenados por distância, com preços e `distancia`. | `GET /api/lpc/coordinates?lat&lng&raio` |
 | RF5 | Consultar o histórico de preços LPC de um CNPJ. | `GET /api/lpc/:id` |
 | RF6 | Listar os municípios que têm preços LPC. | `GET /api/lpc/municipios` |
 | RF7 | Autocomplete de cidade e UF a partir de 2 caracteres. | `GET /api/postos/cidades?cidade=` |

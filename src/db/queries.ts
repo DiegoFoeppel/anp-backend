@@ -39,15 +39,19 @@ export const getByCoordinates = async (
   lng: number,
   raioMetros = 5000,
 ) => {
-  const result = await db.execute(sql`
+  // `geom` (fora do schema.ts) é geography em SIRGAS 2000 (4674) e tem índice GIST:
+  // o ponto precisa do mesmo SRID. Posto sem `geom` não aparece aqui.
+  const ponto = sql`ST_SetSRID(ST_MakePoint(${lng}, ${lat}), 4674)::geography`;
 
-    SELECT 
+  const result = await db.execute(sql`
+    SELECT
         p.codigo_simp as "codigoSimp",
         p.cnpj,
         p.razao_social AS "razaoSocial",
         p.distribuidora,
         p.endereco,
         p.municipio AS cidade,
+        p.uf,
         p.cep,
         p.bairro,
         p.latitude AS lat,
@@ -55,10 +59,7 @@ export const getByCoordinates = async (
         pr.produto,
         pr.preco_revenda AS preco,
         pr.data_coleta AS "dataColeta",
-        ST_Distance(
-        ST_MakePoint(p.longitude, p.latitude)::geography,
-        ST_MakePoint(${lng}, ${lat})::geography
-      ) AS distancia_metros
+        ST_Distance(p.geom, ${ponto}) AS distancia_metros
       FROM postos_combustivel.postos_via_api p
         LEFT JOIN LATERAL (
             SELECT DISTINCT ON (produto) produto, preco_revenda, data_coleta
@@ -66,11 +67,7 @@ export const getByCoordinates = async (
             WHERE cnpj = p.cnpj
             ORDER BY produto, data_coleta DESC
         ) pr ON true
-     WHERE ST_DWithin(
-      ST_MakePoint(p.longitude, p.latitude)::geography,
-      ST_MakePoint(${lng}, ${lat})::geography,
-      ${raioMetros}
-    )
+     WHERE ST_DWithin(p.geom, ${ponto}, ${raioMetros})
     ORDER BY distancia_metros ASC`);
 
   return result;
@@ -121,6 +118,8 @@ type PostoInfo = {
   produto: string | null;
   preco: string | null;
   dataColeta: string | null;
+  // só na busca por raio
+  distancia_metros?: number | null;
 };
 
 // "7,29" -> 7.29. Devolve null para valores vazios ou inválidos.
@@ -150,6 +149,7 @@ export const groupData = async (dados: unknown[] | undefined | null) => {
       bairro: string | null;
       lat: number | null;
       lng: number | null;
+      distancia?: number;
       precos: {
         produto: string;
         preco: string | null;
@@ -186,6 +186,9 @@ export const groupData = async (dados: unknown[] | undefined | null) => {
         lng: row.lng,
         precos: [],
       };
+      if (row.distancia_metros != null) {
+        accPostos[key].distancia = Math.round(row.distancia_metros);
+      }
     }
 
     //Adiciona o preço — já vem deduplicado por produto (mais recente) direto do SQL,
