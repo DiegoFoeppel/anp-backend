@@ -2,6 +2,10 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Compressão
+
+`src/utils/compressao.ts` comprime com gzip as respostas de `res.json` acima de 1 KB.
+
 ## Commands
 
 - `npm run dev` — runs `tsx watch src/index.ts` (listens on `PORT`, default 8001).
