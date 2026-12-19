@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import { sendInternalError } from "../utils/http";
+import { autocomplete } from "../utils/validacao";
 import { postos, postosApi } from "../db/schema";
 import { db } from "../db";
 import { getColumns, sql } from "drizzle-orm";
@@ -23,11 +24,10 @@ export const getAll = async (req: Request, res: Response) => {
 
 export const getCitiesAndStates = async (req: Request, res: Response) => {
   try {
-    const { cidade } = req.query;
-
-    if (!cidade || String(cidade).length < 2) {
-      return res.json([]);
-    }
+    // quem ainda está digitando recebe lista vazia, não erro
+    const busca = autocomplete.safeParse(req.query);
+    if (!busca.success) return res.json([]);
+    const { cidade } = busca.data;
 
     const data = await db
       .selectDistinct({ municipio: postosApi.municipio, uf: postosApi.uf })

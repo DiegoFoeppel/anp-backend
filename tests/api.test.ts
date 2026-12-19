@@ -100,6 +100,29 @@ describe("GET /api/lpc (getAll)", () => {
   });
 });
 
+describe("validação da busca", () => {
+  it.each(["uf=SAO", "cnpj=123", "municipio=a&municipio=b"])(
+    "400 para parâmetro fora do formato (%s)",
+    async (qs) => {
+      const res = await request(app).get(`/api/lpc?${qs}`);
+      expect(res.status).toBe(400);
+      expect(res.body.error).toBe("invalid query");
+      expect(queriesMock.getPostosEPrecos).not.toHaveBeenCalled();
+    },
+  );
+
+  it("parâmetro vazio vale como não informado", async () => {
+    const res = await request(app).get("/api/lpc?uf=&cnpj=");
+    expect(res.body.error).toBe("no filters");
+  });
+
+  it("autocomplete com `cidade` repetida devolve lista vazia", async () => {
+    const res = await request(app).get("/api/postos/cidades?cidade=aa&cidade=bb");
+    expect(res.body).toEqual([]);
+    expect(dbMock.selectDistinct).not.toHaveBeenCalled();
+  });
+});
+
 describe("GET /api/lpc/coordinates", () => {
   it("200 com postos próximos e total", async () => {
     queriesMock.getByCoordinates.mockResolvedValue({

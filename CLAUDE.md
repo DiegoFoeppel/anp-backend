@@ -2,6 +2,10 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Validação
+
+Os parâmetros das rotas usadas pelo front passam pelos schemas Zod de `src/utils/validacao.ts`.
+
 ## Compressão
 
 `src/utils/compressao.ts` comprime com gzip as respostas de `res.json` acima de 1 KB.
@@ -28,7 +32,7 @@ Express 5 + Drizzle ORM (`drizzle-orm/node-postgres`) API over Brazilian ANP fue
 - The database uses Postgres schema `postos_combustivel`, defined in `db/schema.ts`. It requires the **PostGIS** and **unaccent** extensions, and queries use `ST_Distance`/`ST_MakePoint` and `unaccent()`. Main tables:
   - `postos_via_api`: stations from the ANP revendedores API, keyed by `codigo_simp`. This is the main station table.
   - `posto_produtos`: products per station, linked by `codigo_simp`.
-  - `precos_lpc`: weekly price survey (LPC). It has no PK. In the real database `preco_revenda` is `double precision` (`schema.ts` still says text) and there is an extra `preco_revenda_num` column.
+  - `precos_lpc`: weekly price survey (LPC). It has no PK. In the real database `preco_revenda` is `double precision` and there is an extra `preco_revenda_num` column.
   - `postos`: the GeoMapsANP geospatial layer, with a PostGIS `wkb_geometry`.
   - `revendedores`: legacy cadastral data.
   - `estados` and `municipios`: lookup tables with coordinates.

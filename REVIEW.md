@@ -32,7 +32,8 @@
 
 - ✅ Importador semanal em `src/import/` (`npm run importar:lpc`), que recompõe os zeros do CNPJ e do CEP.
 - ✅ `GET /api/postos/cidades` ignora acentos.
-- Pendente: `schema.ts` declara `preco_revenda` como texto, mas no banco é `double precision`.
+- ✅ `schema.ts` declara `preco_revenda` como `double precision` e a coluna `geom`.
+- ✅ Entradas validadas com Zod (`src/utils/validacao.ts`). As rotas legadas seguem sem validação nova, até a decisão de remover.
 
 ## Testes adicionados
 

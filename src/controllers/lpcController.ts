@@ -13,6 +13,12 @@ import {
 
 import { Request, Response } from "express";
 import { sendInternalError } from "../utils/http";
+import {
+  buscaLpc,
+  coordenadas,
+  raioDaBusca,
+  validar,
+} from "../utils/validacao";
 import { db } from "../db";
 
 export const getMunicipios = async (req: Request, res: Response) => {
@@ -31,33 +37,19 @@ export const getMunicipios = async (req: Request, res: Response) => {
 
 export const getPostosByCoordinates = async (req: Request, res: Response) => {
   try {
-    const lat = Number(req.query.lat);
-    const lng = Number(req.query.lng);
+    const ponto = validar(coordenadas, req, res, {
+      error: "invalid coordinates",
+      message: "lat and lng are required numbers (lat -90..90, lng -180..180)",
+    });
+    if (!ponto) return;
 
-    if (
-      !req.query.lat ||
-      !req.query.lng ||
-      !Number.isFinite(lat) ||
-      !Number.isFinite(lng) ||
-      Math.abs(lat) > 90 ||
-      Math.abs(lng) > 180
-    ) {
-      return res.status(400).json({
-        error: "invalid coordinates",
-        message: "lat and lng are required numbers (lat -90..90, lng -180..180)",
-      });
-    }
+    const busca = validar(raioDaBusca, req, res, {
+      error: "invalid radius",
+      message: "raio must be a number of meters between 100 and 20000",
+    });
+    if (!busca) return;
 
-    // em metros; o teto evita devolver uma cidade inteira de uma vez
-    const raio = req.query.raio === undefined ? 5000 : Number(req.query.raio);
-    if (!Number.isFinite(raio) || raio < 100 || raio > 20000) {
-      return res.status(400).json({
-        error: "invalid radius",
-        message: "raio must be a number of meters between 100 and 20000",
-      });
-    }
-
-    const postos = await getByCoordinates(lat, lng, raio);
+    const postos = await getByCoordinates(ponto.lat, ponto.lng, busca.raio);
 
     const postosAgrupados = await groupData(postos.rows);
 
@@ -79,24 +71,26 @@ export const getPostosByCoordinates = async (req: Request, res: Response) => {
 
 export const getAll = async (req: Request, res: Response) => {
   try {
-    const { municipio, cnpj, produto, uf } = req.query;
+    const busca = validar(buscaLpc, req, res, { error: "invalid query" });
+    if (!busca) return;
+    const { municipio, cnpj, produto, uf } = busca;
 
     const filtros: any[] = [];
 
     if (municipio) {
-      filtros.push(sql`p.municipio = ${String(municipio).toUpperCase()}`);
+      filtros.push(sql`p.municipio = ${municipio.toUpperCase()}`);
     }
 
     if (cnpj) {
-      filtros.push(sql`p.cnpj = ${String(cnpj)}`);
+      filtros.push(sql`p.cnpj = ${cnpj}`);
     }
 
     if (uf) {
-      filtros.push(sql`p.uf = ${String(uf).toUpperCase()}`);
+      filtros.push(sql`p.uf = ${uf.toUpperCase()}`);
     }
 
     if (produto) {
-      filtros.push(sql`pr.produto = ${String(produto)}`);
+      filtros.push(sql`pr.produto = ${produto}`);
     }
 
     // produto sozinho não restringe: devolveria o país inteiro
@@ -118,8 +112,8 @@ export const getAll = async (req: Request, res: Response) => {
 
     // Cidade do mapa: a da busca ou, se faltar, a do primeiro posto encontrado
     const primeiroPosto = Object.values(accPostos)[0];
-    const cidadeBusca = municipio ? String(municipio) : primeiroPosto?.cidade;
-    const ufBusca = uf ? String(uf).toUpperCase() : primeiroPosto?.uf;
+    const cidadeBusca = municipio ?? primeiroPosto?.cidade;
+    const ufBusca = uf?.toUpperCase() ?? primeiroPosto?.uf;
 
     const cityCoordinates =
       cidadeBusca && ufBusca
