@@ -27,6 +27,13 @@ const geometry = customType<{ data: string }>({
   },
 });
 
+// coluna `geom` de postos_via_api (SIRGAS 2000)
+const geografia = customType<{ data: string }>({
+  dataType() {
+    return "geography(Point, 4674)";
+  },
+});
+
 // Schema do Postgres (equivalente ao "postos_combustivel" que você já criou no banco)
 export const postosCombustivel = pgSchema("postos_combustivel");
 
@@ -70,7 +77,7 @@ export const precosLpc = postosCombustivel.table("precos_lpc", {
   bandeira: text("bandeira"),
   produto: text("produto"),
   unidadeMedida: text("unidade_medida"),
-  precoRevenda: text("preco_revenda"), // valor cru como veio do CSV (ex: "7,29"), com vírgula
+  precoRevenda: doublePrecision("preco_revenda"),
   //   precoRevendaNum: numeric("preco_revenda_num", { precision: 10, scale: 3 }), // valor convertido pra número de verdade
   dataColeta: date("data_coleta"),
 });
@@ -154,6 +161,8 @@ export const postosApi = postosCombustivel.table("postos_via_api", {
   src: text("src"),
   dataObtencao: date("data_obtencao"),
   origemInformacao: text("origem_informacao"),
+  // usada pela busca por raio; no banco tem o índice GIST
+  geom: geografia("geom"),
   situacaoConstatada: text("situacao_constatada"),
   observacao: text("observacao"),
   statusSigaf: text("status_sigaf"),

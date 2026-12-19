@@ -125,7 +125,7 @@ type PostoInfo = {
 // "7,29" -> 7.29. Devolve null para valores vazios ou inválidos.
 export const parsePreco = (preco: string | null | undefined): number | null => {
   if (!preco) return null;
-  const n = Number(String(preco).replace(/[R$s]/g, "").replace(",", "."));
+  const n = Number(String(preco).replace(/[R$\s]/g, "").replace(",", "."));
   return Number.isFinite(n) ? n : null;
 };
 
